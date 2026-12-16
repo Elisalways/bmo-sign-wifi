@@ -11,20 +11,28 @@ font-weight:700;font-size:20px;padding:16px;border-radius:16px;text-decoration:n
 ol{padding-left:22px}small{opacity:.85}.warn{background:#5a2d12}
 </style></head><body><main>
 <h1>BMO</h1>
-<p>Install BMO on iPhone + Apple Watch. No computer. Free Apple account.</p>
+<p>Install BMO on iPhone. No computer, no other hardware. Free Apple account. Watch comes later.</p>
 <div class="card">
 <a class="btn" id="install" href="#">Install BMO</a>
 <small>Open this page in Safari. Install link activates after signer backend
 is live and eli account enrolled.</small>
 </div>
-<div class="card"><h2>Steps</h2><ol>
+<div class="card"><h2>Status — v7</h2>
+<p>Phone-only install is the priority. Install button activates once the
+unsigned IPA build + signer backend are live and eli's account is enrolled
+on the private signer page. Nothing to enter on this public page — ever.</p></div>
+<div class="card"><h2>Steps — iPhone only</h2><ol>
 <li>Settings → Privacy &amp; Security → Developer Mode ON, restart, confirm.</li>
 <li>Tap Install BMO above, confirm Install.</li>
 <li>Settings → General → VPN &amp; Device Management → Trust developer.</li>
-<li>Watch: Settings → Privacy &amp; Security → Developer Mode ON, restart.
-Then iPhone Watch app → Available Apps → BMO → Install.</li>
-<li>Open BMO on iPhone and Watch.</li></ol>
-<p>Signature refreshes automatically before 7-day free expiry.
+<li>Open BMO on iPhone. Done.</li></ol>
+</div>
+<div class="card"><h2>Apple Watch — later</h2>
+<p>No watch hardware needed now, and the phone install does not wait on it.
+When a watch is paired later: Watch Settings → Privacy &amp; Security →
+Developer Mode ON, restart, then iPhone Watch app → Available Apps → BMO →
+Install. The watch app rides inside the same IPA.</p></div>
+<div class="card"><p>Signature refreshes automatically before 7-day free expiry.
 Keep WiFi on; keep Tailscale connected if signer asks.</p></div>
 <div class="card warn"><h2>Apple account</h2>
 <p>Enrollment happens only on the private signer page over Tailscale,
@@ -38,4 +46,3 @@ if (m) document.getElementById('install').href =
 else document.getElementById('install').addEventListener('click', e => {
   e.preventDefault(); alert('Signer backend not live yet. BMO will tell eli when.');});
 </script></main></body></html>
-<!-- pages rebuild 2026-12-16 -->
