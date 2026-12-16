@@ -6,6 +6,7 @@
 body{font-family:-apple-system,system-ui,sans-serif;background:#0b3d3a;color:#eafffa;margin:0;padding:24px;line-height:1.5}
 main{max-width:560px;margin:auto}.card{background:#114f4a;border-radius:20px;padding:20px;margin:16px 0}
 a.btn{display:block;text-align:center;background:#ffd23f;color:#123;font-weight:700;font-size:20px;padding:16px;border-radius:16px;text-decoration:none;margin:10px 0}
+button.btn{display:block;text-align:center;background:#ffd23f;color:#123;font-weight:700;font-size:20px;padding:16px;border-radius:16px;margin:10px 0}
 a.btn.off{background:#7a8b88;color:#223}ol{padding-left:22px}small{opacity:.85}.warn{background:#5a2d12}code{background:#0b3d3a;padding:1px 6px;border-radius:6px}
 </style></head><body><main>
 <h1>BMO</h1>
@@ -14,17 +15,53 @@ a.btn.off{background:#7a8b88;color:#223}ol{padding-left:22px}small{opacity:.85}.
 <a class="btn off" id="install" href="#">Install BMO — not signed yet</a>
 <small id="status">Checking for a signed build… Open in Safari.</small>
 </div>
-<div class="card"><h2>Sign-in setup (one time)</h2>
-<p>Apple sign-in happens <b>only</b> as secrets in your own <b>private</b> GitHub repo.
-Never enter an Apple password on this public page or in chat. Burner Apple ID recommended.</p>
-<ol>
-<li><a href="https://github.com/login">Sign in to GitHub</a> as Elisalways.</li>
-<li><a href="https://github.com/new">Create repo</a> named <code>bmo-sign-private</code>, set <b>Private</b>, Create.</li>
-<li><a href="https://github.com/settings/installations">GitHub Settings → Installations</a> → Muse app → Configure → select <code>bmo-sign-private</code> → Save. Tell BMO “private repo ready”.</li>
-<li>Paste the one workflow file BMO gives you, commit, then Actions → BMO Sign → Run → mode <code>prepare</code>. Wait green.</li>
-<li>Get UDID: <a href="https://udid.tech/">udid.tech</a> → Get My UDID → install profile → copy UDID → delete profile after.</li>
-<li>Add secrets yourself: <a href="https://github.com/Elisalways/bmo-sign-private/settings/secrets/actions">private repo secrets</a> — <code>APPLE_ID</code>, <code>APPLE_PASSWORD</code>, <code>DEVICE_UDID</code>, plus <code>PAGES_PAT</code> (<a href="https://github.com/settings/personal-access-tokens/new">fine-grained token</a>, only <code>bmo-sign-wifi</code>, Contents read/write).</li>
-</ol></div>
+<div class="card"><h2>Continue — tap in order</h2>
+<p>Everything BMO can do is done. These taps are yours only: GitHub will not let BMO create the private repo, paste workflow files, or enter your Apple secrets.</p>
+<a class="btn" href="https://github.com/new?name=bmo-sign-private&visibility=private">1. Create private repo</a>
+<small>Name <code>bmo-sign-private</code>, <b>Private</b>, Create repository. Sign in as Elisalways if asked.</small>
+<a class="btn" href="https://github.com/settings/installations">2. Give Muse access</a>
+<small>Muse app → Configure → select <code>bmo-sign-private</code> → Save. Then tell BMO “private repo ready” — BMO pushes everything else.</small>
+<button class="btn" id="copywf" style="width:100%;border:0;cursor:pointer">3a. Copy workflow</button>
+<a class="btn" href="https://github.com/Elisalways/bmo-sign-private/new/main?filename=.github%2Fworkflows%2Fbmo-sign.yml">3b. Paste workflow + Commit</a>
+<small>Only after BMO says pushed. Paste, Commit, then Actions → BMO Sign → Run → <code>prepare</code>.</small>
+<a class="btn" href="https://udid.tech/">4. Get UDID</a>
+<a class="btn" href="https://github.com/Elisalways/bmo-sign-private/settings/secrets/actions">5. Add secrets yourself</a>
+<small><code>APPLE_ID</code>, <code>APPLE_PASSWORD</code>, <code>DEVICE_UDID</code>, <code>PAGES_PAT</code>. Never in chat, never here.</small>
+<a class="btn" href="https://github.com/settings/personal-access-tokens/new">5b. Make PAGES_PAT token</a>
+<small>Fine-grained, only <code>bmo-sign-wifi</code>, Contents read/write.</small>
+<a class="btn" href="https://github.com/Elisalways/bmo-sign-private/actions">6. Actions — sign run</a>
+<textarea id="wf" style="position:absolute;left:-9999px">name: BMO Sign
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "prepare (once, no code) or sign"
+        required: true
+        type: choice
+        options: [prepare, sign]
+      two_factor_code:
+        description: "Fresh Apple code (sign mode only)"
+        required: false
+        type: string
+permissions:
+  contents: write
+jobs:
+  bmo:
+    runs-on: macos-26
+    env:
+      BMOSTORE_PRIVATE_ENROLL: "1"
+      APPLE_ID: ${{ secrets.APPLE_ID }}
+      APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
+      DEVICE_UDID: ${{ secrets.DEVICE_UDID }}
+      TWO_FACTOR_CODE: ${{ inputs.two_factor_code }}
+      PAGES_PAT: ${{ secrets.PAGES_PAT }}
+    steps:
+      - env: { CODE: "${{ inputs.two_factor_code }}" }
+        run: printf '::add-mask::%s\n' "$CODE"
+      - uses: actions/checkout@v4
+      - run: bash "scripts/${{ inputs.mode }}.sh"
+</textarea>
+</div>
 <div class="card"><h2>Sign + install (weekly, 7-day free signature)</h2><ol>
 <li>iPhone Settings → [your name] → Sign-In &amp; Security → Get Verification Code.</li>
 <li>Immediately: <a href="https://github.com/Elisalways/bmo-sign-private/actions">private repo Actions</a> → BMO Sign → Run → mode <code>sign</code>, paste fresh code → Run.</li>
@@ -35,6 +72,8 @@ Never enter an Apple password on this public page or in chat. Burner Apple ID re
 <p><small>No auto-refresh: free signatures expire in 7 days, repeat sign step before expiry.</small></p></div>
 <div class="card warn"><h2>Safety</h2><p>This public page collects nothing. Signed IPA is locked to your UDID; provisioning profile/UDID are visible inside it — inherent to OTA install.</p></div>
 <script>
+document.getElementById('copywf').onclick=async e=>{try{await navigator.clipboard.writeText(document.getElementById('wf').value);e.target.textContent='Copied — now tap 3b';}catch(_){const t=document.getElementById('wf');t.style.position='static';t.select();document.execCommand('copy');e.target.textContent='Copied — now tap 3b';}};
+
 fetch('manifest.plist',{method:'HEAD'}).then(r=>{
  if(r.ok){const a=document.getElementById('install');a.classList.remove('off');
   a.textContent='Install BMO';
