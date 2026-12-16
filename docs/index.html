@@ -1,41 +1,45 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>BMOStore — Install BMO</title>
+<title>BMO — Sign in &amp; Install</title>
 <style>
-body{font-family:-apple-system,system-ui,sans-serif;background:#0b3d3a;color:#eafffa;
-margin:0;padding:24px;line-height:1.5}main{max-width:520px;margin:auto}
-.card{background:#114f4a;border-radius:20px;padding:20px;margin:16px 0}
-a.btn{display:block;text-align:center;background:#ffd23f;color:#123;
-font-weight:700;font-size:20px;padding:16px;border-radius:16px;text-decoration:none}
-ol{padding-left:22px}small{opacity:.85}.warn{background:#5a2d12}
+body{font-family:-apple-system,system-ui,sans-serif;background:#0b3d3a;color:#eafffa;margin:0;padding:24px;line-height:1.5}
+main{max-width:560px;margin:auto}.card{background:#114f4a;border-radius:20px;padding:20px;margin:16px 0}
+a.btn{display:block;text-align:center;background:#ffd23f;color:#123;font-weight:700;font-size:20px;padding:16px;border-radius:16px;text-decoration:none;margin:10px 0}
+a.btn.off{background:#7a8b88;color:#223}ol{padding-left:22px}small{opacity:.85}.warn{background:#5a2d12}code{background:#0b3d3a;padding:1px 6px;border-radius:6px}
 </style></head><body><main>
 <h1>BMO</h1>
-<p>Install BMO on iPhone + Apple Watch. No computer. Free Apple account.</p>
+<p>iPhone install, no computer, free Apple account. Watch later.</p>
 <div class="card">
-<a class="btn" id="install" href="#">Install BMO</a>
-<small>Open this page in Safari. Install link activates after signer backend
-is live and eli account enrolled.</small>
+<a class="btn off" id="install" href="#">Install BMO — not signed yet</a>
+<small id="status">Checking for a signed build… Open in Safari.</small>
 </div>
-<div class="card"><h2>Steps</h2><ol>
-<li>Settings → Privacy &amp; Security → Developer Mode ON, restart, confirm.</li>
-<li>Tap Install BMO above, confirm Install.</li>
+<div class="card"><h2>Sign-in setup (one time)</h2>
+<p>Apple sign-in happens <b>only</b> as secrets in your own <b>private</b> GitHub repo.
+Never enter an Apple password on this public page or in chat. Burner Apple ID recommended.</p>
+<ol>
+<li><a href="https://github.com/login">Sign in to GitHub</a> as Elisalways.</li>
+<li><a href="https://github.com/new">Create repo</a> named <code>bmo-sign-private</code>, set <b>Private</b>, Create.</li>
+<li><a href="https://github.com/settings/installations">GitHub Settings → Installations</a> → Muse app → Configure → select <code>bmo-sign-private</code> → Save. Tell BMO “private repo ready”.</li>
+<li>Paste the one workflow file BMO gives you, commit, then Actions → BMO Sign → Run → mode <code>prepare</code>. Wait green.</li>
+<li>Get UDID: <a href="https://udid.tech/">udid.tech</a> → Get My UDID → install profile → copy UDID → delete profile after.</li>
+<li>Add secrets yourself: <a href="https://github.com/Elisalways/bmo-sign-private/settings/secrets/actions">private repo secrets</a> — <code>APPLE_ID</code>, <code>APPLE_PASSWORD</code>, <code>DEVICE_UDID</code>, plus <code>PAGES_PAT</code> (<a href="https://github.com/settings/personal-access-tokens/new">fine-grained token</a>, only <code>bmo-sign-wifi</code>, Contents read/write).</li>
+</ol></div>
+<div class="card"><h2>Sign + install (weekly, 7-day free signature)</h2><ol>
+<li>iPhone Settings → [your name] → Sign-In &amp; Security → Get Verification Code.</li>
+<li>Immediately: <a href="https://github.com/Elisalways/bmo-sign-private/actions">private repo Actions</a> → BMO Sign → Run → mode <code>sign</code>, paste fresh code → Run.</li>
+<li>Green run → come back here in Safari → Install BMO.</li>
+<li>Settings → Privacy &amp; Security → Developer Mode ON, restart if blocked.</li>
 <li>Settings → General → VPN &amp; Device Management → Trust developer.</li>
-<li>Watch: Settings → Privacy &amp; Security → Developer Mode ON, restart.
-Then iPhone Watch app → Available Apps → BMO → Install.</li>
-<li>Open BMO on iPhone and Watch.</li></ol>
-<p>Signature refreshes automatically before 7-day free expiry.
-Keep WiFi on; keep Tailscale connected if signer asks.</p></div>
-<div class="card warn"><h2>Apple account</h2>
-<p>Enrollment happens only on the private signer page over Tailscale,
-never on this public page, never in chat. Burner Apple ID recommended.
-Password used once; only encrypted session token stored on signer.</p></div>
+<li>Open BMO.</li></ol>
+<p><small>No auto-refresh: free signatures expire in 7 days, repeat sign step before expiry.</small></p></div>
+<div class="card warn"><h2>Safety</h2><p>This public page collects nothing. Signed IPA is locked to your UDID; provisioning profile/UDID are visible inside it — inherent to OTA install.</p></div>
 <script>
-// Backend sets window.BMOSTORE_MANIFEST_URL when live; placeholder until then.
-const m = window.BMOSTORE_MANIFEST_URL;
-if (m) document.getElementById('install').href =
-  'itms-services://?action=download-manifest&url=' + encodeURIComponent(m);
-else document.getElementById('install').addEventListener('click', e => {
-  e.preventDefault(); alert('Signer backend not live yet. BMO will tell eli when.');});
+fetch('manifest.plist',{method:'HEAD'}).then(r=>{
+ if(r.ok){const a=document.getElementById('install');a.classList.remove('off');
+  a.textContent='Install BMO';
+  a.href='itms-services://?action=download-manifest&url='+encodeURIComponent(location.origin+location.pathname.replace(/[^/]*$/,'')+'manifest.plist');
+  document.getElementById('status').textContent='Signed build found. Tap Install in Safari.';}
+ else document.getElementById('status').textContent='No signed build yet — do sign-in setup above, then sign run.';
+}).catch(()=>{document.getElementById('status').textContent='No signed build yet — do sign-in setup above.';});
 </script></main></body></html>
-<!-- pages rebuild 2026-12-16 -->
