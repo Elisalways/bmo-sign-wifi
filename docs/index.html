@@ -10,10 +10,13 @@ button.btn{display:block;text-align:center;background:#ffd23f;color:#123;font-we
 a.btn.off{background:#7a8b88;color:#223}ol{padding-left:22px}small{opacity:.85}.warn{background:#5a2d12}code{background:#0b3d3a;padding:1px 6px;border-radius:6px}
 </style></head><body><main>
 <h1>BMO</h1>
-<p>iPhone install, no computer, free Apple account. Watch later.</p>
-<div class="card">
-<a class="btn off" id="install" href="#">Install BMO — not signed yet</a>
+<p>iPhone install, no computer, free Apple account. Pick your app, sign in with your Apple ID in your private repo, download.</p>
+<div class="card"><h2>Pick your app</h2>
+<a class="btn off" id="install" href="#">BMO Phone — not signed yet</a>
 <small id="status">Checking for a signed build… Open in Safari.</small>
+<a class="btn off" id="install-watch" href="#">BMO Phone + Watch (Series 4) — not signed yet</a>
+<small id="status-watch">Watch app rides inside the phone app. Sign mode <code>sign-watch</code>, add <code>WATCH_UDID</code> secret if you can.</small>
+<p><small>Tap an app after its sign run goes green — download/install starts in Safari. Signing in: your Apple ID (iCloud) email + password go ONLY into your private repo secrets below, never on this page.</small></p>
 </div>
 <div class="card"><h2>Continue — tap in order</h2>
 <p>Everything BMO can do is done. These taps are yours only: GitHub will not let BMO create the private repo, paste workflow files, or enter your Apple secrets.</p>
@@ -26,7 +29,7 @@ a.btn.off{background:#7a8b88;color:#223}ol{padding-left:22px}small{opacity:.85}.
 <small>Only after BMO says pushed. Paste, Commit, then Actions → BMO Sign → Run → <code>prepare</code>.</small>
 <a class="btn" href="https://udid.tech/">4. Get UDID</a>
 <a class="btn" href="https://github.com/Elisalways/bmo-sign-private/settings/secrets/actions">5. Add secrets yourself</a>
-<small><code>APPLE_ID</code>, <code>APPLE_PASSWORD</code>, <code>DEVICE_UDID</code>, <code>PAGES_PAT</code>. Never in chat, never here.</small>
+<small><code>APPLE_ID</code> (your iCloud email), <code>APPLE_PASSWORD</code>, <code>DEVICE_UDID</code>, <code>WATCH_UDID</code> (watch option), <code>PAGES_PAT</code>. Never in chat, never here.</small>
 <a class="btn" href="https://github.com/settings/personal-access-tokens/new">5b. Make PAGES_PAT token</a>
 <small>Fine-grained, only <code>bmo-sign-wifi</code>, Contents read/write.</small>
 <a class="btn" href="https://github.com/Elisalways/bmo-sign-private/actions">6. Actions — sign run</a>
@@ -35,10 +38,10 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "prepare (once, no code) or sign"
+        description: "prepare once, sign phone, or sign-watch phone+watch"
         required: true
         type: choice
-        options: [prepare, sign]
+        options: [prepare, sign, sign-watch]
       two_factor_code:
         description: "Fresh Apple code (sign mode only)"
         required: false
@@ -53,6 +56,7 @@ jobs:
       APPLE_ID: ${{ secrets.APPLE_ID }}
       APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
       DEVICE_UDID: ${{ secrets.DEVICE_UDID }}
+      WATCH_UDID: ${{ secrets.WATCH_UDID }}
       TWO_FACTOR_CODE: ${{ inputs.two_factor_code }}
       PAGES_PAT: ${{ secrets.PAGES_PAT }}
     steps:
@@ -64,8 +68,8 @@ jobs:
 </div>
 <div class="card"><h2>Sign + install (weekly, 7-day free signature)</h2><ol>
 <li>iPhone Settings → [your name] → Sign-In &amp; Security → Get Verification Code.</li>
-<li>Immediately: <a href="https://github.com/Elisalways/bmo-sign-private/actions">private repo Actions</a> → BMO Sign → Run → mode <code>sign</code>, paste fresh code → Run.</li>
-<li>Green run → come back here in Safari → Install BMO.</li>
+<li>Immediately: <a href="https://github.com/Elisalways/bmo-sign-private/actions">private repo Actions</a> → BMO Sign → Run → mode <code>sign</code> (phone) or <code>sign-watch</code> (phone+watch), paste fresh code → Run.</li>
+<li>Green run → come back here in Safari → tap your app above to download/install. Watch: open Watch app on iPhone → My Watch → BMO → Install, keep watch near phone on charger.</li>
 <li>Settings → Privacy &amp; Security → Developer Mode ON, restart if blocked.</li>
 <li>Settings → General → VPN &amp; Device Management → Trust developer.</li>
 <li>Open BMO.</li></ol>
@@ -74,11 +78,14 @@ jobs:
 <script>
 document.getElementById('copywf').onclick=async e=>{try{await navigator.clipboard.writeText(document.getElementById('wf').value);e.target.textContent='Copied — now tap 3b';}catch(_){const t=document.getElementById('wf');t.style.position='static';t.select();document.execCommand('copy');e.target.textContent='Copied — now tap 3b';}};
 
-fetch('manifest.plist',{method:'HEAD'}).then(r=>{
- if(r.ok){const a=document.getElementById('install');a.classList.remove('off');
-  a.textContent='Install BMO';
-  a.href='itms-services://?action=download-manifest&url='+encodeURIComponent(location.origin+location.pathname.replace(/[^/]*$/,'')+'manifest.plist');
-  document.getElementById('status').textContent='Signed build found. Tap Install in Safari.';}
- else document.getElementById('status').textContent='No signed build yet — do sign-in setup above, then sign run.';
-}).catch(()=>{document.getElementById('status').textContent='No signed build yet — do sign-in setup above.';});
+function wire(manifest,id,statusId,label){
+ fetch(manifest,{method:'HEAD'}).then(r=>{
+  if(r.ok){const a=document.getElementById(id);a.classList.remove('off');
+   a.textContent='Download / Install '+label;
+   a.href='itms-services://?action=download-manifest&url='+encodeURIComponent(location.origin+location.pathname.replace(/[^/]*$/,'')+manifest);
+   document.getElementById(statusId).textContent='Signed build found. Tap in Safari.';}
+ }).catch(()=>{});
+}
+wire('manifest.plist','install','status','BMO Phone');
+wire('manifest-watch.plist','install-watch','status-watch','BMO Phone + Watch');
 </script></main></body></html>
